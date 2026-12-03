@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026-12-03 · my_little_birds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fg: #1a1814;
+    --fg-soft: #5a5550;
+    --muted: #8a847d;
+    --bg: #f5f1ea;
+    --card: #fffdf8;
+    --card-hover: #fff8ed;
+    --accent: #b8500a;
+    --accent-soft: #f0dcc4;
+    --border: #e0d8cb;
+    --star: #d4a04a;
+    --shadow: 0 1px 2px rgba(60,40,20,.04);
+    --shadow-hover: 0 2px 4px rgba(60,40,20,.08), 0 8px 20px rgba(60,40,20,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #ece8e0; --fg-soft: #b5ada3; --muted: #7a7268;
+      --bg: #16140f; --card: #1f1c16; --card-hover: #2a261d;
+      --accent: #f0a060; --accent-soft: #3a2818;
+      --border: #2e2a22; --star: #e8b96a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+      --shadow-hover: 0 2px 4px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    font-family: 'Inter', -apple-system, "Segoe UI", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+    color: var(--fg); line-height: 1.55; margin: 0;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  header.masthead {
+    border-bottom: 2px solid var(--fg); padding-bottom: 1.25rem; margin-bottom: 2rem;
+  }
+  .masthead h1 {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 2.2rem;
+    margin: 0 0 .2rem; letter-spacing: -0.02em; font-style: italic;
+  }
+  .masthead .meta {
+    display: flex; gap: 1.25rem; align-items: baseline; flex-wrap: wrap;
+    color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums;
+  }
+  .masthead .meta strong { color: var(--fg); font-weight: 600; }
+  .masthead .meta a { color: var(--accent); text-decoration: none; margin-left: auto; }
+
+  /* Two-column grid */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  @media (max-width: 760px) {
+    .columns { grid-template-columns: 1fr; gap: 1rem; }
+    body { padding: 2rem 1rem 4rem; }
+  }
+  .column h2 {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 600;
+    font-size: 1.3rem; letter-spacing: -0.01em;
+    margin: 0 0 1rem; padding-bottom: .4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: .6rem;
+  }
+  .column h2 .count {
+    font-family: 'Inter', sans-serif; font-size: .75rem; font-weight: 500;
+    color: var(--muted); letter-spacing: 0;
+  }
+
+  /* Cluster card: collapsed by default, expand on click */
+  details.cluster {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: .65rem; box-shadow: var(--shadow);
+    transition: box-shadow .15s ease, background .15s ease;
+  }
+  details.cluster:hover { background: var(--card-hover); box-shadow: var(--shadow-hover); }
+  details.cluster[open] { box-shadow: var(--shadow-hover); }
+  details.cluster > summary {
+    list-style: none; cursor: pointer; padding: .85rem 1.05rem;
+    display: flex; flex-direction: column; gap: .3rem;
+  }
+  details.cluster > summary::-webkit-details-marker { display: none; }
+  details.cluster > summary::after {
+    content: "▾"; color: var(--muted); position: absolute; right: 1.2rem;
+    transition: transform .2s ease;
+  }
+  details.cluster[open] > summary::after { transform: rotate(180deg); }
+  details.cluster > summary { position: relative; padding-right: 2.5rem; }
+
+  .card-meta {
+    display: flex; gap: .5rem; align-items: center; font-size: .72rem;
+    color: var(--muted);
+  }
+  .stars { color: var(--star); letter-spacing: .5px; font-size: .8rem; }
+  .stars .e { color: var(--border); }
+  .signals { font-variant-numeric: tabular-nums; display: flex; gap: .55rem; flex-wrap: wrap; }
+  .signals span { white-space: nowrap; }
+
+  .card-title {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 600;
+    font-size: 1.05rem; line-height: 1.3; letter-spacing: -0.005em;
+    color: var(--fg);
+  }
+  .card-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .15rem; }
+  .tag {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 1px 7px; border-radius: 8px; font-size: .68rem;
+  }
+
+  .cluster-body {
+    padding: 0 1.05rem 1rem; color: var(--fg-soft); font-size: .9rem;
+    border-top: 1px solid var(--border); padding-top: .9rem; margin-top: .2rem;
+  }
+  .cluster-body .summary { margin-bottom: .7rem; }
+  .cluster-body .sources { font-size: .78rem; color: var(--muted); }
+  .cluster-body .sources a { color: var(--fg-soft); text-decoration: none; border-bottom: 1px dotted var(--border); }
+  .cluster-body .sources a:hover { color: var(--accent); border-color: var(--accent); }
+  .cluster-body .sources .sep { margin: 0 .35rem; color: var(--border); }
+
+  /* Per-paper cards inside econ cluster body */
+  .papers { list-style: none; padding: 0; margin: .2rem 0 0; }
+  .papers li {
+    padding: .6rem 0;
+    border-top: 1px dashed var(--border);
+  }
+  .papers li:first-child { border-top: none; padding-top: 0; }
+  .papers .ptitle {
+    color: var(--fg); font-weight: 500; text-decoration: none;
+    font-size: .9rem; line-height: 1.35; display: block;
+  }
+  .papers .ptitle:hover { color: var(--accent); }
+  .papers .psource {
+    color: var(--muted); font-size: .7rem; margin-top: .15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .papers .pline { font-size: .82rem; margin-top: .3rem; line-height: 1.45; color: var(--fg-soft); }
+  .papers .lbl {
+    display: inline-block; min-width: 2.4em; text-align: center;
+    font-size: .65rem; font-weight: 600; letter-spacing: .03em;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 1px .4rem; border-radius: 3px;
+    margin-right: .4rem; vertical-align: 1px;
+  }
+
+  /* Sub-group header inside econ column */
+  .subgroup {
+    font-family: 'Fraunces', Georgia, serif; font-weight: 600;
+    font-size: 1rem; color: var(--accent);
+    margin: 1.4rem 0 .6rem; padding: 0 .1rem .25rem;
+    border-bottom: 1px dotted var(--border);
+    display: flex; align-items: baseline; gap: .45rem;
+  }
+  .subgroup:first-of-type { margin-top: 0; }
+  .subgroup .count { color: var(--muted); font-size: .72rem; font-weight: 400; }
+
+  details.raw {
+    margin-top: 3rem; border-top: 1px solid var(--border); padding-top: 1.25rem;
+  }
+  details.raw > summary {
+    cursor: pointer; color: var(--muted); font-size: .85rem;
+    padding: .35rem 0; list-style: none;
+  }
+  details.raw > summary::-webkit-details-marker { display: none; }
+  details.raw > summary::before { content: "▸ "; }
+  details.raw[open] > summary::before { content: "▾ "; }
+  .raw-cols {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;
+  }
+  @media (max-width: 760px) { .raw-cols { grid-template-columns: 1fr; gap: 1rem; } }
+  .raw-cols h3 {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: .95rem;
+    margin: 0 0 .5rem; color: var(--muted);
+  }
+  .raw-item {
+    padding: .4rem 0; border-bottom: 1px dashed var(--border); font-size: .85rem;
+  }
+  .raw-item:last-child { border: none; }
+  .raw-item a { color: var(--fg); text-decoration: none; }
+  .raw-item a:hover { color: var(--accent); }
+  .raw-item .m { color: var(--muted); font-size: .72rem; margin-top: .1rem; font-variant-numeric: tabular-nums; }
+
+  footer {
+    margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+    font-size: .76rem; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="masthead">
+  <h1>my_little_birds</h1>
+  <div class="meta">
+    <strong>2026-12-03</strong>
+      <span>AI · <strong>25</strong></span>
+      <span>经济 · <strong>25</strong></span>
+    <a href="index.html">归档 →</a>
+  </div>
+</header>
+
+
+<div class="columns">
+</div>
+
+<details class="raw">
+  <summary>全部精选条目（50）</summary>
+  <div class="raw-cols">
+      <div>
+        <h3>AI · 25</h3>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03978" target="_blank" rel="noopener">Multilingual Content Production with AI Assistance</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 4.08 · 4×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02543" target="_blank" rel="noopener">Answer-Only Accuracy Measures the Wrong Construct: An Anti-Guessing Verification-Gap Protocol for Trustworthy Olympiad-Math Evaluation</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02919" target="_blank" rel="noopener">Actions Without Reasons: Filling the Reasoning Gap in a Large-Scale Public Dataset of Real Coding-Agent Trajectories</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03206" target="_blank" rel="noopener">DoG: Sniffing Out Overconfidence in LLM Agents via Post-hoc Trajectory Restructuring</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03696" target="_blank" rel="noopener">Who's Asking? A Role-Conditioned Benchmark for Operational Reasoning in Enterprise Agents</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02458" target="_blank" rel="noopener">Bipartite Edge Recovery in Formalized Mathematics</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02628" target="_blank" rel="noopener">Auditing VideoQA Benchmarks</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02814" target="_blank" rel="noopener">Imagine Before You Answer: Inference-Time Planning for Multi-Turn Dialogue</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02867" target="_blank" rel="noopener">A Brief Write Induces Sustained Reasoning: Jacobian Steering of Reasoning Modes</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03336" target="_blank" rel="noopener">ProgramGen: Scalable Environment Construction for Long-Horizon Coding Agents</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03947" target="_blank" rel="noopener">VolSDEFactor: Learning Symbolic Factors for Stochastic Volatility Forecasting</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2603.00296" target="_blank" rel="noopener">Stepwise Penalization for Length-Efficient Chain-of-Thought Reasoning</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2604.21911" target="_blank" rel="noopener">When Prompts Override Vision: Prompt-Induced Hallucinations in LVLMs</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2605.07990" target="_blank" rel="noopener">Tool Calling is Linearly Readable and Steerable in Language Models</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2605.31445" target="_blank" rel="noopener">Used Car Salesbots? Honesty and Credulity of LLMs as Bargaining Agents under Partial Information</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2606.07810" target="_blank" rel="noopener">SLMJury: Can Small Language Models Judge as Well as Large Ones?</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2606.19697" target="_blank" rel="noopener">Efficiently Representing Algorithms With Chain-of-Thought Transformers</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2610.06851" target="_blank" rel="noopener">Base Models Can Reason By Taking a Cue From Training Data</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2610.27266" target="_blank" rel="noopener">Auditing Safety Preference Supervision with Recorded Derivations</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2611.36849" target="_blank" rel="noopener">SpatialToM: Modeling Multi-Agent Theory of Mind for Embodied Spatial Intelligence</a>
+            <div class="m">
+              arXiv cs.AI
+ · 12-03 05:00 · 3.86 · 3×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02471" target="_blank" rel="noopener">Language Models Under False Lean 4 Reports: Initial Decisions and Final Proofs</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02533" target="_blank" rel="noopener">A possible path towards intelligence</a>
+            <div class="m">
+              arXiv cs.LG (Learning)
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02538" target="_blank" rel="noopener">Language models as blind estimators of real-world health data</a>
+            <div class="m">
+              arXiv cs.LG (Learning)
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02844" target="_blank" rel="noopener">Guardrailing in Context: How Agentic Behavior with Policy Design Protects Users in Context</a>
+            <div class="m">
+              arXiv cs.CL (NLP)
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03173" target="_blank" rel="noopener">What Parameter and Boundary-Operator Revisions Cost a Physics-Informed Surrogate: Break-Even Reuse in Composite Cure-Cycle Optimization</a>
+            <div class="m">
+              arXiv cs.LG (Learning)
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+      </div>
+      <div>
+        <h3>经济 · 25</h3>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03106" target="_blank" rel="noopener">Scaling Past Memorization</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02996" target="_blank" rel="noopener">Valid Inference with AI-Generated Covariates in Clustered Business Panels: Informative Validation, Temporal Contamination and Stabilization</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02510" target="_blank" rel="noopener">Rights a la Carte</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02530" target="_blank" rel="noopener">Pattern Recognition of Battery Material Dynamics in Global Trade Data</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03200" target="_blank" rel="noopener">Designing Information and Downstream Allocation: The Case of Amazon's Buy Box</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.04239" target="_blank" rel="noopener">Socio-Governance Factors and Crop Price Volatility: Evidence from Madhya Pradesh</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03133" target="_blank" rel="noopener">When the Count Becomes the Goal: How Reading Challenges Shift Readers Toward Shorter Books</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2508.00717" target="_blank" rel="noopener">Generative AI in Higher Education: Evidence from a Liberal Arts College</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2609.27686" target="_blank" rel="noopener">Mining Meaning: Measurement Error in AI-Assisted Literature Reviews</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2606.05631" target="_blank" rel="noopener">Beyond Marginal Risk: ESG and Multidimensional Fragility in Equity Markets</a>
+            <div class="m">
+              arXiv econ.GN
+ · 12-03 05:00 · 3.54 · 2×            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://marginalrevolution.com/marginalrevolution/2026/12/thursday-assorted-links-580.html" target="_blank" rel="noopener">Thursday assorted links</a>
+            <div class="m">
+              Marginal Revolution
+ · 12-03 17:04 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://marginalrevolution.com/marginalrevolution/2026/12/the-cryptography-rumors.html" target="_blank" rel="noopener">The cryptography rumors?</a>
+            <div class="m">
+              Marginal Revolution
+ · 12-03 13:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://marginalrevolution.com/marginalrevolution/2026/12/podcast-with-shruti-rajagopalan.html" target="_blank" rel="noopener">Podcast with Shruti Rajagopalan</a>
+            <div class="m">
+              Marginal Revolution
+ · 12-03 10:11 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://marginalrevolution.com/marginalrevolution/2026/12/solve-for-the-haitian-equilibrium-2.html" target="_blank" rel="noopener">Solve for the (Haitian) equilibrium?</a>
+            <div class="m">
+              Marginal Revolution
+ · 12-03 08:09 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="http://rieti.go.jp/jp/publications/summary/26120005.html" target="_blank" rel="noopener">Geopolitical Rivalry without Decoupling: Safeguards and public acceptance of strategic dependence</a>
+            <div class="m">
+              RIETI 日本経済産業研究所
+ · 12-03 07:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://marginalrevolution.com/marginalrevolution/2026/12/emergent-ventures-61st-cohort.html" target="_blank" rel="noopener">Emergent Ventures, 61st cohort</a>
+            <div class="m">
+              Marginal Revolution
+ · 12-03 06:28 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="http://rieti.go.jp/jp/events/bbl/26103001.html" target="_blank" rel="noopener">中国の今と日中関係の行く末：3年間の北京駐在を振り返って</a>
+            <div class="m">
+              RIETI 日本経済産業研究所
+ · 12-03 05:30 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02489" target="_blank" rel="noopener">Geometric Centering in Generalized Cox-Ross-Rubinstein Trees</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02801" target="_blank" rel="noopener">Principles of Cooperative Pricing in Insurance</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.02887" target="_blank" rel="noopener">Observable-Augmented Martingale Optimal Transport for Robust Pricing and Hedging of Multi-Asset Exotics</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03609" target="_blank" rel="noopener">From Forecast Error to Trading Outcomes: A Chronological Decision-Layer Evaluation of Frozen Models in Hourly Bitcoin</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03647" target="_blank" rel="noopener">Fragmentation, Cooperation, and European Defence Readiness</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03801" target="_blank" rel="noopener">On the concept of prospective reserves: unbiased predictors</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.03885" target="_blank" rel="noopener">Geometry-Adapted Spectral Pricing of Two-Asset Knockout Options</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+          <div class="raw-item">
+            <a href="https://arxiv.org/abs/2612.04009" target="_blank" rel="noopener">Factor loadings are linear in the rank</a>
+            <div class="m">
+              arXiv q-fin
+ · 12-03 05:00 · 3.0            </div>
+          </div>
+      </div>
+  </div>
+</details>
+
+<footer>my_little_birds · 每天 07:00 JST 生成 · 兴趣定义在 <code>config/interests.md</code></footer>
+
+</div>
+</body>
+</html>
